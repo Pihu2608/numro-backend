@@ -33,10 +33,11 @@ exports.createPaymentOrder = async (req, res) => {
       status: "CREATED"
     });
 
+    // ✅ ONLY ORDER CREATE RESPONSE
     return res.json({
       success: true,
       orderId: order.id,
-      amount: order.amount, // paise
+      amount: order.amount,
       paidReportId: paidReport._id,
       key: process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY
     });
@@ -49,6 +50,7 @@ exports.createPaymentOrder = async (req, res) => {
     });
   }
 };
+
 
 /* ===============================
    VERIFY PAYMENT (REAL)
@@ -86,7 +88,7 @@ exports.verifyPayment = async (req, res) => {
       });
     }
 
-    // ✅ Mark PAID
+    // ✅ MARK AS PAID
     const paidReport = await PaidReport.findOneAndUpdate(
       { orderId: razorpay_order_id },
       {
@@ -124,10 +126,11 @@ exports.verifyPayment = async (req, res) => {
     }
     // =========================================================
 
+    // ✅ FINAL RESPONSE TO FLUTTER (UNLOCKED REPORT)
     return res.json({
       success: true,
-      message: "Payment verified & report emailed",
-      orderId: razorpay_order_id
+      message: "Payment verified & report unlocked",
+      report: paidReport
     });
 
   } catch (err) {
@@ -138,6 +141,7 @@ exports.verifyPayment = async (req, res) => {
     });
   }
 };
+
 
 /* ===============================
    DEV ONLY — FAKE PAYMENT SUCCESS
