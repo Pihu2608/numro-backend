@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Numro – Access Your Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div style="max-width:420px;margin:90px auto;background:#fff;padding:28px;border-radius:14px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);text-align:center;">
+
+  <h2>🔮 Unlock Your Paid Report</h2>
+  <p style="color:#555;font-size:14px;">
+    Please enter your Date of Birth to view your report
+  </p>
+
+  <input type="date" id="dob"
+    style="width:100%;padding:12px;margin:15px 0;border-radius:8px;border:1px solid #ddd;" />
+
+  <button onclick="unlockReport()"
+    style="width:100%;padding:12px;border:none;border-radius:8px;background:#4f46e5;color:white;font-size:16px;">
+    Unlock My Report
+  </button>
+
+  <p id="msg" style="margin-top:14px;font-size:14px;"></p>
+</div>
+
+<script src="js/report.js"></script>
+</body>
+</html>

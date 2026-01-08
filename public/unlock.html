@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Numro – Unlock Full Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <style>
+    body {
+      margin:0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(120deg,#4f46e5,#9333ea);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .box {
+      background:white;
+      width:100%;
+      max-width:360px;
+      border-radius:16px;
+      padding:25px;
+      text-align:center;
+      box-shadow:0 15px 30px rgba(0,0,0,.25);
+    }
+    h2 { margin-top:0; color:#4f46e5; }
+    p { color:#555; font-size:14px; }
+    .price {
+      font-size:36px;
+      font-weight:700;
+      margin:15px 0;
+      color:#111827;
+    }
+    button {
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:10px;
+      background:#4f46e5;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+    button:hover { opacity:.9; }
+    #msg { margin-top:12px; font-size:13px; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>🔓 Unlock Your Full Report</h2>
+  <p>Get your complete personalized numerology report (PDF + WhatsApp + Email)</p>
+
+  <div class="price">₹199</div>
+
+  <button id="payBtn">Pay Now & Unlock</button>
+  <p id="msg"></p>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+document.getElementById("payBtn").onclick = async function () {
+  document.getElementById("msg").innerText = "Creating order...";
+
+  try {
+    const res = await fetch("/api/payment/create-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" }
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      document.getElementById("msg").innerText = "Order create failed";
+      return;
+    }
+
+    const options = {
+      key: data.key,
+      amount: data.order.amount,
+      currency: "INR",
+      name: "Numro",
+      description: "Full Numerology Report",
+      order_id: data.order.id,
+      handler: async function (response) {
+
+        const verify = await fetch("/api/payment/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(response)
+        });
+
+        const result = await verify.json();
+
+        if (result.success) {
+          window.location.href = "/payment-success.html?orderId=" + result.orderId;
+        } else {
+          alert("Payment verification failed");
+        }
+      },
+      theme: { color: "#4f46e5" }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+
+  } catch (err) {
+    console.log(err);
+    document.getElementById("msg").innerText = "Server error";
+  }
+};
+</script>
+
+</body>
+</html>

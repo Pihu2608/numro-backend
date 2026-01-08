@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Numro Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<script>
+const token = localStorage.getItem("numro_admin_token");
+if(!token){
+  window.location.href = "login.html";
+}
+</script>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h2>🔮 NUMRO</h2>
+    <a class="active">Dashboard</a>
+    <a href="reports.html">Paid Reports</a>
+    <a onclick="logout()">Logout</a>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <h1>Admin Dashboard</h1>
+    <p class="sub">Business overview</p>
+
+    <!-- STATS -->
+    <div class="cards">
+      <div class="card"><span>Total Reports</span><h2 id="totalReports">0</h2></div>
+      <div class="card"><span>Paid Reports</span><h2 id="paidReports">0</h2></div>
+      <div class="card"><span>Total Revenue</span><h2 id="totalRevenue">₹0</h2></div>
+      <div class="card"><span>Today Revenue</span><h2 id="todayRevenue">₹0</h2></div>
+    </div>
+
+    <!-- LATEST -->
+    <div class="box">
+      <h3>Latest Paid Reports</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Order ID</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="latestTable"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const API = "/api/admin";
+
+loadDashboard();
+
+async function loadDashboard(){
+  const res = await fetch(API + "/dashboard/advanced", {
+    headers: {
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  const data = await res.json();
+
+  document.getElementById("totalReports").innerText = data.stats.totalReports;
+  document.getElementById("paidReports").innerText = data.stats.paidReports;
+  document.getElementById("totalRevenue").innerText = "₹" + data.stats.totalRevenue;
+  document.getElementById("todayRevenue").innerText = "₹" + data.stats.todayRevenue;
+
+  const basic = await fetch(API + "/dashboard", {
+    headers: {
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  const dash = await basic.json();
+
+  let html = "";
+  dash.latest.forEach(r=>{
+    html += `
+      <tr>
+        <td>${r.profileId?.name || "-"}</td>
+        <td>${r.orderId}</td>
+        <td>₹${r.amount}</td>
+        <td><span class="badge">${r.status}</span></td>
+        <td>${new Date(r.createdAt).toLocaleDateString()}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("latestTable").innerHTML = html;
+}
+
+function logout(){
+  localStorage.removeItem("numro_admin_token");
+  window.location.href="login.html";
+}
+</script>
+
+</body>
+</html>

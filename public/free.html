@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Numro – Free Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div style="max-width:420px;margin:70px auto;background:#fff;padding:25px;border-radius:14px;
+box-shadow:0 10px 25px rgba(0,0,0,.08);text-align:center;">
+
+  <h2>🔮 Create Your Profile</h2>
+  <p style="color:#555;font-size:14px;">Enter details to generate your report</p>
+
+  <input id="name" placeholder="Full Name" required
+    style="width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #ddd;">
+
+  <input id="email" type="email" placeholder="Email address" required
+    style="width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #ddd;">
+
+  <input id="phone" type="tel" placeholder="WhatsApp number" required
+    style="width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #ddd;">
+
+  <input id="dob" type="date" required
+    style="width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #ddd;">
+
+  <input id="tob" placeholder="Time of Birth (optional)"
+    style="width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #ddd;">
+
+  <input id="place" placeholder="Place of Birth (optional)"
+    style="width:100%;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #ddd;">
+
+  <button onclick="submitProfile()"
+    style="width:100%;padding:12px;margin-top:10px;border:none;border-radius:8px;
+    background:#4f46e5;color:white;font-size:16px;cursor:pointer;">
+    Continue
+  </button>
+
+</div>
+
+<script src="js/profile.js"></script>
+</body>
+</html>

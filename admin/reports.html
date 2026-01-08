@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Numro Paid Reports</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<script>
+const token = localStorage.getItem("numro_admin_token");
+if (!token) {
+  window.location.href = "login.html";
+}
+</script>
+
+<div class="layout">
+  <div class="sidebar">
+    <h2>🔢 Numro</h2>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="reports.html" class="active">📁 Paid Reports</a>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h2>Paid Reports</h2>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <input id="search" placeholder="Search by name / order id..."
+      style="padding:10px;width:260px;margin-bottom:15px;border-radius:8px;border:1px solid #ddd;"
+      onkeyup="loadReports()" />
+
+    <div class="box">
+      <table id="table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ ALL LOGIC MOVED TO THIS FILE -->
+<script src="js/reports.js"></script>
+
+</body>
+</html>

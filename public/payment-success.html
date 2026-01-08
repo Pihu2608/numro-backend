@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payment Successful – Numro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:#f4f6fb;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      margin:0;
+    }
+    .box{
+      background:white;
+      padding:30px;
+      border-radius:14px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.08);
+      text-align:center;
+      max-width:400px;
+      width:90%;
+    }
+    h2{color:#16a34a;}
+    button{
+      margin-top:15px;
+      background:#4f46e5;
+      color:white;
+      border:none;
+      padding:12px 20px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>✅ Payment Successful</h2>
+  <p>Your payment has been received.</p>
+  <p>Redirecting to your report...</p>
+  <button onclick="openReport()">Open My Report Now</button>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const orderId = params.get("orderId");
+const dob = params.get("dob");
+
+function openReport(){
+  if(orderId && dob){
+    window.location.href = `/report.html?orderId=${orderId}&dob=${dob}`;
+  }
+}
+
+// auto redirect after 3 seconds
+setTimeout(openReport, 3000);
+</script>
+
+</body>
+</html>

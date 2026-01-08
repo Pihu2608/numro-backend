@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Numro – Your Full Report</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+body{
+  background:#f4f6fb;
+  font-family:"Segoe UI",Arial;
+  margin:0;
+}
+.wrap{
+  max-width:900px;
+  margin:40px auto;
+  padding:20px;
+}
+.card{
+  background:#fff;
+  border-radius:16px;
+  padding:30px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+h1{
+  text-align:center;
+  color:#4f46e5;
+}
+.sub{
+  text-align:center;
+  color:#666;
+  margin-bottom:30px;
+}
+.section{
+  margin-top:30px;
+}
+.section h2{
+  color:#111827;
+  border-left:5px solid #4f46e5;
+  padding-left:12px;
+}
+.info p{
+  font-size:16px;
+  line-height:1.6;
+}
+.report-box{
+  margin-top:15px;
+  background:#f9fafb;
+  border-radius:12px;
+  padding:20px;
+  white-space:pre-wrap;
+  line-height:1.8;
+  font-size:16px;
+}
+.center{text-align:center;}
+.btn{
+  background:#4f46e5;
+  color:white;
+  border:none;
+  padding:12px 22px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:16px;
+}
+.error{
+  background:#fff;
+  padding:30px;
+  border-radius:12px;
+  text-align:center;
+  color:red;
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div id="app">Loading report...</div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const profileId = params.get("id");
+
+async function loadFullReport(){
+  try{
+    const res = await fetch("/api/customer/full-report/" + profileId);
+    const data = await res.json();
+
+    if(!data.success){
+      document.body.innerHTML = "<h2>❌ " + data.message + "</h2>";
+      return;
+    }
+
+    const r = data.report;
+    const p = r.profileId;
+
+    document.getElementById("title").innerText = r.reportTitle;
+    document.getElementById("name").innerText = p.name;
+    document.getElementById("dob").innerText = p.dob;
+    document.getElementById("text").innerText = r.reportText;
+
+    document.getElementById("pdfBtn").href =
+      "/api/customer/full-report/" + p._id + "/pdf";
+
+  }catch(err){
+    document.body.innerHTML = "<h2>Server error</h2>";
+  }
+}
+
+loadFullReport();
+</script>
+
+
+</body>
+</html>

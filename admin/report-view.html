@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Numro – Paid Report Editor</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .editor input, .editor textarea{
+      width:100%;
+      padding:10px;
+      margin-top:8px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      font-size:14px;
+    }
+    .editor textarea{ min-height:180px; }
+    .save-btn{
+      background:#4f46e5;
+      color:white;
+      border:none;
+      padding:10px 16px;
+      border-radius:8px;
+      cursor:pointer;
+      margin-top:10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h2>🔢 Numro</h2>
+    <a href="dashboard.html">📊 Dashboard</a>
+    <a href="reports.html" class="active">📁 Paid Reports</a>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <h2>📝 Paid Report Editor</h2>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <div id="content">Loading...</div>
+  </div>
+
+</div>
+
+<script>
+/* ================= AUTH ================= */
+const token = localStorage.getItem("numro_admin_token");
+if (!token) {
+  alert("Login required");
+  window.location.href = "login.html";
+}
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+const content = document.getElementById("content");
+
+/* ================= LOAD REPORT ================= */
+async function loadReport() {
+  try {
+    const res = await fetch("/api/admin/paid-reports/" + id, {
+      headers: { Authorization: "Bearer " + token }
+    });
+
+    if (res.status === 401) {
+      alert("Session expired");
+      localStorage.clear();
+      return window.location.href = "login.html";
+    }
+
+    const data = await res.json();
+    if (!data.success) {
+      content.innerHTML = "<p>❌ Report not found</p>";
+      return;
+    }
+
+    const r = data.report;
+    const p = r.profileId || {};
+
+    content.innerHTML = `
+      <div class="box">
+        <h3>🧾 Payment Info</h3>
+        <p><b>Name:</b> ${p.name || ""}</p>
+        <p><b>DOB:</b> ${p.dob || ""}</p>
+        <p><b>Order ID:</b> ${r.orderId}</p>
+        <p><b>Status:</b> ${r.status}</p>
+      </div>
+
+      <div class="box editor" style="margin-top:20px;">
+        <h3>✍️ Write Full Report</h3>
+        <input id="title" placeholder="Report title" value="${r.reportTitle || ""}">
+        <textarea id="text" placeholder="Write full report...">${r.reportText || ""}</textarea>
+        <button class="save-btn" onclick="saveReport()">💾 Save Report</button>
+        <p id="msg"></p>
+      </div>
+    `;
+  } catch (err) {
+    console.error(err);
+    content.innerHTML = "<p>❌ Server error</p>";
+  }
+}
+
+/* ================= SAVE REPORT ================= */
+async function saveReport() {
+  const reportTitle = document.getElementById("title").value;
+  const reportText = document.getElementById("text").value;
+
+  try {
+    const res = await fetch("/api/admin/paid-reports/" + id + "/report", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: JSON.stringify({ reportTitle, reportText })
+    });
+
+    const data = await res.json();
+
+    document.getElementById("msg").innerText =
+      data.success ? "✅ Report saved successfully" : "❌ " + (data.message || "Save failed");
+
+  } catch (err) {
+    console.error(err);
+    alert("❌ Save failed (server error)");
+  }
+}
+
+/* ================= LOGOUT ================= */
+function logout() {
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+/* ================= INIT ================= */
+loadReport();
+</script>
+
+</body>
+</html>

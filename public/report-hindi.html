@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Numro – मेरी रिपोर्ट</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <style>
+    * { box-sizing: border-box; font-family: "Noto Sans Devanagari","Segoe UI", Arial, sans-serif; }
+    body { margin:0; background:#f4f6fb; color:#111827; }
+
+    .topbar {
+      background: linear-gradient(120deg,#4f46e5,#9333ea);
+      color:white;
+      padding:18px;
+      text-align:center;
+      font-size:22px;
+      font-weight:600;
+      letter-spacing:1px;
+    }
+
+    .container { max-width:1000px; margin:auto; padding:25px 15px; }
+
+    .card {
+      background:white;
+      border-radius:16px;
+      padding:22px;
+      margin-bottom:22px;
+      box-shadow:0 8px 18px rgba(0,0,0,0.06);
+    }
+
+    h2 { margin-top:0; }
+    h3 { margin-bottom:10px; color:#4f46e5; }
+    h4 { margin-top:18px; color:#4f46e5; }
+
+    hr {
+      border:none;
+      border-top:1px solid #e5e7eb;
+      margin:16px 0;
+    }
+
+    .form-group input {
+      width:100%;
+      padding:12px;
+      margin:8px 0;
+      border-radius:10px;
+      border:1px solid #ddd;
+      font-size:15px;
+    }
+
+    button {
+      background:#4f46e5;
+      color:white;
+      border:none;
+      padding:12px 20px;
+      border-radius:12px;
+      font-size:15px;
+      cursor:pointer;
+    }
+
+    .info-cards {
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:16px;
+      margin:18px 0;
+    }
+
+    .info {
+      background:#f9fafb;
+      border-radius:14px;
+      padding:14px;
+      text-align:center;
+    }
+
+    .info span { font-size:13px; color:#6b7280; }
+    .info p { margin:6px 0 0; font-size:22px; font-weight:700; }
+
+    .error { color:red; margin-top:10px; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">🔮 NUMRO — आपकी व्यक्तिगत रिपोर्ट</div>
+
+<div class="container">
+
+  <div class="card" id="formBox">
+    <h2>अपनी पेड रिपोर्ट देखें</h2>
+    <p>अपना Order ID और जन्म तिथि दर्ज करें।</p>
+
+    <div class="form-group">
+      <input id="orderId" placeholder="Order ID दर्ज करें">
+      <input id="dob" type="date">
+    </div>
+
+    <button onclick="getReport()">मेरी रिपोर्ट देखें</button>
+    <p id="msg" class="error"></p>
+  </div>
+
+  <div id="reportBox"></div>
+</div>
+
+<script>
+async function getReport(){
+  const orderId = document.getElementById("orderId").value.trim();
+  const dob = document.getElementById("dob").value;
+
+  if(!orderId || !dob){
+    document.getElementById("msg").innerText = "कृपया सभी जानकारी भरें";
+    return;
+  }
+
+  document.getElementById("msg").innerText = "रिपोर्ट लोड हो रही है...";
+
+  const res = await fetch(`/api/customer/report?orderId=${orderId}&dob=${dob}`);
+  const data = await res.json();
+
+  if(!data.success){
+    document.getElementById("msg").innerText = data.message || "रिपोर्ट नहीं मिली";
+    return;
+  }
+
+  const r = data.report;
+  const p = r.profileId || {};
+  const pr = r.predictions || {};
+
+  document.getElementById("formBox").style.display = "none";
+
+  document.getElementById("reportBox").innerHTML = `
+    <div class="card">
+      <h2>✨ स्वागत है ${p.name || ""}</h2>
+
+      <div class="info-cards">
+        <div class="info"><span>जन्म तिथि</span><p>${p.dob || "N/A"}</p></div>
+        <div class="info"><span>भुगतान राशि</span><p>₹${r.amount}</p></div>
+        <div class="info"><span>स्थिति</span><p>${r.status}</p></div>
+        <div class="info"><span>Order ID</span><p style="font-size:14px;">${r.orderId}</p></div>
+      </div>
+
+      <button onclick="downloadPDF()">⬇ ब्रांडेड PDF डाउनलोड करें</button>
+    </div>
+
+    <div class="card">
+      <h3>🔮 आपकी अंक ज्योतिष रिपोर्ट</h3>
+
+      ${pr.moolank ? `
+        <h4>✨ मूलांक (${pr.moolank.number}) – ${pr.moolank.title}</h4>
+        <p>${pr.moolank.nature}</p>
+        <p><b>ताकत:</b> ${pr.moolank.strengths}</p>
+        <p><b>कमज़ोरी:</b> ${pr.moolank.weaknesses}</p>
+        <hr>` : ""}
+
+      ${pr.bhagyank ? `
+        <h4>🌙 भाग्यांक (${pr.bhagyank.number}) – ${pr.bhagyank.title}</h4>
+        <p>${pr.bhagyank.nature}</p>
+        <p><b>ताकत:</b> ${pr.bhagyank.strengths}</p>
+        <p><b>कमज़ोरी:</b> ${pr.bhagyank.weaknesses}</p>
+        <hr>` : ""}
+
+      ${pr.career ? `<h4>💼 करियर</h4><p>${pr.career}</p>` : ""}
+      ${pr.finance ? `<h4>💰 धन / वित्त</h4><p>${pr.finance}</p>` : ""}
+      ${pr.relationship ? `<h4>❤️ संबंध</h4><p>${pr.relationship}</p>` : ""}
+      ${pr.health ? `<h4>🩺 स्वास्थ्य</h4><p>${pr.health}</p>` : ""}
+
+      ${pr.luckyNumber ? `
+        <h4>🍀 शुभ तत्व</h4>
+        <ul>
+          <li>शुभ अंक: ${pr.luckyNumber}</li>
+          <li>शुभ रंग: ${pr.luckyColor || "-"}</li>
+          <li>शुभ दिन: ${pr.luckyDay || "-"}</li>
+        </ul>` : ""}
+
+      ${pr.remedy ? `<h4>🕉 उपाय</h4><p>${pr.remedy}</p>` : ""}
+    </div>
+  `;
+}
+
+function downloadPDF(){
+  const orderId = document.getElementById("orderId").value.trim();
+  const dob = document.getElementById("dob").value;
+  window.open(`/api/customer/report/pdf?orderId=${orderId}&dob=${dob}`, "_blank");
+}
+
+// AUTO LOAD
+const params = new URLSearchParams(window.location.search);
+if(params.get("orderId") && params.get("dob")){
+  document.getElementById("orderId").value = params.get("orderId");
+  document.getElementById("dob").value = params.get("dob");
+  getReport();
+}
+</script>
+
+</body>
+</html>
