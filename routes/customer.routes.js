@@ -6,6 +6,43 @@ const NumerologyProfile = require("../models/NumerologyProfile");
 const generateReportPDF = require("../utils/reportPdfGenerator");
 
 /* ======================================
+   👤 CUSTOMER – CREATE PROFILE
+   POST /api/customer/profile
+====================================== */
+router.post("/profile", async (req, res) => {
+  try {
+    const { name, dob, place } = req.body;
+
+    if (!name || !dob) {
+      return res.status(400).json({
+        success: false,
+        message: "Name and DOB required"
+      });
+    }
+
+    const profile = await NumerologyProfile.create({
+      name,
+      dob,
+      place
+    });
+
+    console.log("✅ Profile created:", profile._id);
+
+    res.json({
+      success: true,
+      profile
+    });
+
+  } catch (err) {
+    console.log("❌ CUSTOMER PROFILE ERROR:", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error"
+    });
+  }
+});
+
+/* ======================================
    🔐 CUSTOMER – VIEW FULL REPORT
    GET /api/customer/report
 ====================================== */
@@ -29,7 +66,6 @@ router.get("/report", async (req, res) => {
       });
     }
 
-    // 🔒 Locked check
     if (paid.isLocked) {
       return res.status(403).json({
         success: false,
@@ -46,7 +82,6 @@ router.get("/report", async (req, res) => {
       });
     }
 
-    // 🔢 Access count
     paid.accessCount = (paid.accessCount || 0) + 1;
     await paid.save();
 
@@ -56,7 +91,7 @@ router.get("/report", async (req, res) => {
     });
 
   } catch (err) {
-    console.log("CUSTOMER REPORT ERROR:", err);
+    console.log("❌ CUSTOMER REPORT ERROR:", err);
     res.status(500).json({
       success: false,
       message: "Server error"
@@ -100,7 +135,7 @@ router.get("/report/pdf", async (req, res) => {
     res.send(pdfBuffer);
 
   } catch (err) {
-    console.log("CUSTOMER PDF ERROR:", err);
+    console.log("❌ CUSTOMER PDF ERROR:", err);
     res.status(500).json({ success: false, message: "Server error" });
   }
 });

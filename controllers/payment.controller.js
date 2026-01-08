@@ -10,6 +10,9 @@ const { sendReportEmail } = require("../utils/emailService");
 ================================= */
 exports.createPaymentOrder = async (req, res) => {
   try {
+    console.log("🔥 PAYMENT API HIT");
+    console.log("BODY:", req.body);
+
     const { profileId, amount } = req.body;
 
     if (!profileId || !amount) {
@@ -19,9 +22,9 @@ exports.createPaymentOrder = async (req, res) => {
       });
     }
 
-    console.log("🧾 Creating order. Amount:", amount, "Profile:", profileId);
-
     const order = await createOrder(amount);
+
+    console.log("✅ Razorpay order created:", order.id);
 
     const paidReport = await PaidReport.create({
       profileId,
@@ -32,16 +35,17 @@ exports.createPaymentOrder = async (req, res) => {
 
     return res.json({
       success: true,
-      order,
-      paidReportId: paidReport._id, // useful for frontend
-      key: process.env.RAZORPAY_KEY_ID
+      orderId: order.id,
+      amount: order.amount, // paise
+      paidReportId: paidReport._id,
+      key: process.env.RAZORPAY_KEY_ID || process.env.RAZORPAY_KEY
     });
 
   } catch (err) {
     console.error("❌ PAYMENT CREATE ORDER ERROR:", err);
     return res.status(500).json({
       success: false,
-      error: err.message
+      message: err.message
     });
   }
 };
@@ -68,7 +72,10 @@ exports.verifyPayment = async (req, res) => {
     const sign = razorpay_order_id + "|" + razorpay_payment_id;
 
     const expectedSign = crypto
-      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .createHmac(
+        "sha256",
+        process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_SECRET
+      )
       .update(sign)
       .digest("hex");
 
@@ -79,7 +86,7 @@ exports.verifyPayment = async (req, res) => {
       });
     }
 
-    // ✅ Mark paid
+    // ✅ Mark PAID
     const paidReport = await PaidReport.findOneAndUpdate(
       { orderId: razorpay_order_id },
       {
@@ -127,7 +134,7 @@ exports.verifyPayment = async (req, res) => {
     console.error("❌ PAYMENT VERIFY ERROR:", err);
     return res.status(500).json({
       success: false,
-      error: err.message
+      message: err.message
     });
   }
 };
@@ -138,7 +145,7 @@ exports.verifyPayment = async (req, res) => {
 ================================= */
 exports.fakePaid = async (req, res) => {
   try {
-    const id = req.params.orderId.trim();
+    const id = req.params.id.trim();
 
     console.log("🔍 FakePaid called for DB _id:", id);
 
@@ -159,7 +166,6 @@ exports.fakePaid = async (req, res) => {
       });
     }
 
-    // ================= AUTO PDF + AUTO EMAIL =================
     try {
       const pdfBuffer = await generateReportPDF(report);
 
@@ -174,7 +180,6 @@ exports.fakePaid = async (req, res) => {
     } catch (mailErr) {
       console.error("❌ PDF/EMAIL ERROR:", mailErr.message);
     }
-    // =========================================================
 
     res.json({
       success: true,
@@ -184,6 +189,6 @@ exports.fakePaid = async (req, res) => {
 
   } catch (err) {
     console.error("❌ FAKE PAID ERROR:", err);
-    res.status(500).json({ success: false, error: err.message });
+    res.status(500).json({ success: false, message: err.message });
   }
 };
